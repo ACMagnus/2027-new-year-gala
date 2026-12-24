@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#4e0508">
 <title>2027 元旦晚会 · 今晚，一起跨年</title>
 <meta name="description" content="七（21）班 2027 元旦晚会，今晚，一起跨年。">
+<link rel="preload" as="image" href="https://raw.githubusercontent.com/ACMagnus/2027-new-year-gala/f98cedf/assets/bg-scene.webp">
 <style>
   :root {
     --gold-1: #fff8dc;
@@ -34,7 +35,7 @@
   .bg {
     position: fixed;
     inset: 0;
-    background-image: url("assets/bg-scene.webp");
+    background-image: url("https://raw.githubusercontent.com/ACMagnus/2027-new-year-gala/f98cedf/assets/bg-scene.webp");
     background-size: cover;
     background-position: center;
     filter: saturate(1.08) brightness(.7) contrast(1.04);
@@ -444,8 +445,8 @@
 
   <div class="music-prompt" id="musicPrompt" role="status" hidden>浏览器限制自动播放，点击页面任意位置开启音乐</div>
 
-  <audio id="bgm" preload="none" loop
-    src="assets/bgm-new-year-celebration.mp3"></audio>
+  <audio id="bgm" preload="metadata" loop
+    src="https://raw.githubusercontent.com/ACMagnus/2027-new-year-gala/f98cedf/assets/bgm-new-year-celebration.mp3"></audio>
 
 <script>
 (() => {
@@ -456,6 +457,12 @@
   const musicToggle = document.getElementById('musicToggle');
   const musicText = document.getElementById('musicText');
   const musicPrompt = document.getElementById('musicPrompt');
+  const MUSIC_SOURCES = [
+    'https://raw.githubusercontent.com/ACMagnus/2027-new-year-gala/f98cedf/assets/bgm-new-year-celebration.mp3',
+    'https://cdn.jsdelivr.net/gh/ACMagnus/2027-new-year-gala@f98cedf/assets/bgm-new-year-celebration.mp3',
+    'assets/bgm-new-year-celebration.mp3'
+  ];
+  let musicSourceIndex = 0;
   let userPaused = false;
   let starting = false;
   let fadeTimer = null;
@@ -512,23 +519,35 @@
   function onFirstGesture(e) {
     if (e.target && e.target.closest && e.target.closest('#musicToggle')) return;
     if (bgm.paused && !userPaused) startMusic();
-    window.removeEventListener('pointerdown', onFirstGesture);
-    window.removeEventListener('touchstart', onFirstGesture);
-    window.removeEventListener('keydown', onFirstGesture);
   }
   window.addEventListener('pointerdown', onFirstGesture, { passive: true });
   window.addEventListener('touchstart', onFirstGesture, { passive: true });
+  window.addEventListener('click', onFirstGesture, { passive: true });
   window.addEventListener('keydown', onFirstGesture);
 
+  function stopGestureRetries() {
+    window.removeEventListener('pointerdown', onFirstGesture);
+    window.removeEventListener('touchstart', onFirstGesture);
+    window.removeEventListener('click', onFirstGesture);
+    window.removeEventListener('keydown', onFirstGesture);
+  }
+
   bgm.addEventListener('error', () => {
+    if (musicSourceIndex < MUSIC_SOURCES.length - 1) {
+      musicSourceIndex += 1;
+      bgm.src = MUSIC_SOURCES[musicSourceIndex];
+      bgm.load();
+      if (!userPaused) setTimeout(startMusic, 60);
+      return;
+    }
     musicText.textContent = '音乐加载失败';
     setMusicUI(false);
   });
-  bgm.addEventListener('playing', () => setMusicUI(true));
+  bgm.addEventListener('playing', () => { setMusicUI(true); stopGestureRetries(); });
   bgm.addEventListener('pause', () => { if (userPaused) setMusicUI(false); });
 
-  // 页面加载后立即尝试播放（不阻塞首屏）；若被浏览器策略拦截，任意点击/触摸后自动续播
-  window.addEventListener('load', () => { setTimeout(startMusic, 280); }, { once: true });
+  // 尽快尝试播放，不等待背景图；若被浏览器策略拦截，任意点击/触摸后自动续播
+  setTimeout(startMusic, 120);
 
   /* ===== Canvas 烟花：从地面升空后绽放 ===== */
   const canvas = document.getElementById('fireworks');
