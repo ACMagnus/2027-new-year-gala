@@ -6,8 +6,6 @@
 <meta name="theme-color" content="#4e0508">
 <title>2027 元旦晚会 · 今晚，一起跨年</title>
 <meta name="description" content="七（21）班 2027 元旦晚会，今晚，一起跨年。">
-<link rel="preconnect" href="https://miaoda.feishu.cn">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
   :root {
     --gold-1: #fff8dc;
@@ -36,7 +34,7 @@
   .bg {
     position: fixed;
     inset: 0;
-    background-image: url("assets/bg-scene.png");
+    background-image: url("assets/bg-scene.webp");
     background-size: cover;
     background-position: center;
     filter: saturate(1.08) brightness(.7) contrast(1.04);
@@ -491,7 +489,7 @@
     </footer>
   </main>
 
-  <audio id="bgm" preload="auto" loop
+  <audio id="bgm" preload="none" loop
     src="assets/bgm-new-year-celebration.mp3"></audio>
 
 <script>
@@ -565,11 +563,8 @@
   bgm.addEventListener('playing', () => setMusicUI(true));
   bgm.addEventListener('pause', () => { if (userPaused) setMusicUI(false); });
 
-  // 浏览器允许时自动播放，被拦截则等待首次点击/触摸
-  const tryAutoPlay = () => { startMusic(); };
-  if (bgm.readyState >= 2) tryAutoPlay();
-  else bgm.addEventListener('canplay', tryAutoPlay, { once: true });
-  window.addEventListener('load', tryAutoPlay, { once: true });
+  // 不在页面加载阶段预取音频：首次点击/触摸或点击音乐按钮时再开始播放
+  // 这样首屏无需等待 3MB+ 的音乐文件，加载更快
 
   /* ===== 随机祝福 ===== */
   const blessings = [
