@@ -493,6 +493,17 @@
     }, 55);
   }
 
+  function enterFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && req) {
+      try {
+        const result = req.call(el);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } catch (err) {}
+    }
+  }
+
   async function startMusic() {
     if (!bgm.paused || starting) return;
     starting = true;
@@ -514,6 +525,7 @@
     e.stopPropagation();
     if (bgm.paused) {
       userPaused = false;
+      enterFullscreen();
       startMusic();
     } else {
       userPaused = true;
@@ -524,7 +536,10 @@
 
   function onFirstGesture(e) {
     if (e.target && e.target.closest && e.target.closest('#musicToggle')) return;
-    if (bgm.paused && !userPaused) startMusic();
+    if (bgm.paused && !userPaused) {
+      enterFullscreen();
+      startMusic();
+    }
   }
   window.addEventListener('pointerdown', onFirstGesture, { passive: true });
   window.addEventListener('touchstart', onFirstGesture, { passive: true });
